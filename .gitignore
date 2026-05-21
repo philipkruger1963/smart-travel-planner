@@ -12,3 +12,4 @@ env/
 .coverage
 htmlcov/
 TEST_SPEC_1/
+.idea
