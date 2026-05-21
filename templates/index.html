@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Travel Planner</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="hero">
+    <div>
+        <h1>Smart Travel Planner</h1>
+        <p>A road trip planner that suggests stop locations and estimates fuel costs.</p>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Plan a Trip</h2>
+
+        <form method="post" action="/plan" class="trip-form">
+            <div class="form-grid">
+                <label>
+                    Start destination
+                    <input type="text" name="start_destination" placeholder="Amsterdam" required>
+                </label>
+
+                <label>
+                    End destination
+                    <input type="text" name="end_destination" placeholder="Paris" required>
+                </label>
+
+                <label>
+                    Travel date
+                    <input type="date" name="travel_date" required>
+                </label>
+
+                <label>
+                    Route distance in km
+                    <input type="number" name="distance_km" min="1" step="0.1" placeholder="500" required>
+                </label>
+
+                <label>
+                    Vehicle efficiency, L/100km
+                    <input type="number" name="vehicle_efficiency_l_per_100km" min="1" step="0.1" placeholder="6.5" required>
+                </label>
+
+                <label>
+                    Fuel price per litre
+                    <input type="number" name="fuel_price_per_litre" min="0.1" step="0.01" placeholder="1.95" required>
+                </label>
+
+                <label>
+                    Stop preference
+                    <select name="stop_preference_type" required>
+                        <option value="hours">Every X hours</option>
+                        <option value="total">Total number of stops</option>
+                    </select>
+                </label>
+
+                <label>
+                    Stop preference value
+                    <input type="number" name="stop_preference_value" min="0" step="1" placeholder="2" required>
+                </label>
+            </div>
+
+            <button type="submit">Create Trip Plan</button>
+        </form>
+    </section>
+
+    {% if trip %}
+    <section class="card result-card">
+        <h2>Trip Summary</h2>
+
+        <div class="summary-grid">
+            <div>
+                <span class="summary-label">Route</span>
+                <strong>{{ trip.start_destination }} → {{ trip.end_destination }}</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Travel date</span>
+                <strong>{{ trip.travel_date }}</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Distance</span>
+                <strong>{{ trip.distance_km }} km</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Drive time</span>
+                <strong>{{ trip.estimated_drive_time_hours }} hours</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Total time with stops</span>
+                <strong>{{ trip.estimated_total_time_hours }} hours</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Fuel needed</span>
+                <strong>{{ trip.estimated_fuel_litres }} litres</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Estimated fuel cost</span>
+                <strong>€{{ trip.estimated_fuel_cost }}</strong>
+            </div>
+        </div>
+
+        <h3>Suggested Stops</h3>
+
+        {% if trip.stop_locations %}
+            <ul class="stop-list">
+                {% for stop in trip.stop_locations %}
+                    <li>{{ stop }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No stops suggested for this route.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+        <h2>Saved Trips</h2>
+
+        {% if trips %}
+            <div class="saved-trips">
+                {% for saved_trip in trips %}
+                    <article class="saved-trip">
+                        <h3>{{ saved_trip.start_destination }} → {{ saved_trip.end_destination }}</h3>
+                        <p>
+                            <strong>Date:</strong> {{ saved_trip.travel_date }} |
+                            <strong>Distance:</strong> {{ saved_trip.distance_km }} km |
+                            <strong>Fuel cost:</strong> €{{ saved_trip.estimated_fuel_cost }}
+                        </p>
+                        <p>
+                            <strong>Total travel time:</strong>
+                            {{ saved_trip.estimated_total_time_hours }} hours
+                        </p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No saved trips yet. Create your first trip plan above.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>
