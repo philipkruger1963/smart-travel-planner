@@ -71,6 +71,17 @@ def save_trip(trip: TripSummary) -> int:
         connection.commit()
         return int(cursor.lastrowid)
 
+def delete_trip(trip_id: int) -> None:
+    with get_connection() as connection:
+        connection.execute(
+            """
+            DELETE FROM trips
+            WHERE id = ?
+            """,
+            (trip_id,),
+        )
+        connection.commit()
+
 
 def get_all_trips() -> list[TripSummary]:
     with get_connection() as connection:

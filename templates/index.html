@@ -139,6 +139,9 @@
                             <strong>Total travel time:</strong>
                             {{ saved_trip.estimated_total_time_hours }} hours
                         </p>
+                        <form action="/trips/{{ saved_trip.id }}/delete" method="post">
+                            <button type="submit">Delete</button>
+                        </form>
                     </article>
                 {% endfor %}
             </div>

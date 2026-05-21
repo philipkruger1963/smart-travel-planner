@@ -1,11 +1,11 @@
 from datetime import date
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.database import get_all_trips, init_db, save_trip
+from app.database import delete_trip, get_all_trips, init_db, save_trip
 from app.models import TripInput
 from app.services import build_trip_summary
 
@@ -71,3 +71,8 @@ def plan_trip(
             "trips": trips,
         },
     )
+
+@app.post("/trips/{trip_id}/delete")
+def delete_saved_trip(trip_id: int):
+    delete_trip(trip_id)
+    return RedirectResponse(url="/", status_code=303)
